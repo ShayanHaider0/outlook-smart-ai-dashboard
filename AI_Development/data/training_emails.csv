@@ -1,0 +1,27 @@
+
+text,label
+"Let us schedule a meeting tomorrow at 3 PM",Meeting
+"The project review meeting is scheduled for Monday",Meeting
+"Join the team meeting to discuss project progress",Meeting
+"We need to arrange a meeting with the manager",Meeting
+"Meeting agenda includes project planning and review",Meeting
+"Please complete the dashboard development task",Task
+"Your action item is to prepare the project report",Task
+"Finish the database integration work this week",Task
+"Please implement the email classification module",Task
+"Complete the testing tasks assigned to you",Task
+"Assignment submission deadline is December 23",Deadline
+"Submit your report before Friday at 5 PM",Deadline
+"The project must be completed by next Monday",Deadline
+"Final deadline for registration is tomorrow",Deadline
+"Please submit all documents before the due date",Deadline
+"Following up on our previous discussion",Follow-up
+"Please let me know if the task is completed",Follow-up
+"I am checking the status of the pending report",Follow-up
+"Any updates regarding the database integration",Follow-up
+"This is a reminder to respond to my previous email",Follow-up
+"Welcome to the new project team",General
+"Thank you for sharing the information",General
+"Please find attached the course introduction",General
+"Hope you are having a great day",General
+"Here are the details about our new project",General

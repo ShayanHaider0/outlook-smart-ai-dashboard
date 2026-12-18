@@ -1,0 +1,48 @@
+
+[
+  {
+    "email_id": "SAMPLE001",
+    "subject": "Project Review Meeting",
+    "sender_name": "Ahmed",
+    "sender_email": "ahmed@example.com",
+    "body": "Let's meet on Monday, December 21, 2026 at 3 PM to review our AI dashboard progress. Please prepare the model evaluation results.",
+    "received_time": "2026-12-18 10:00:00",
+    "category": "Meeting"
+  },
+  {
+    "email_id": "SAMPLE002",
+    "subject": "Assignment Submission Deadline",
+    "sender_name": "Professor",
+    "sender_email": "professor@example.com",
+    "body": "Submit your Data Visualization assignment by December 23, 2026 at 11:59 PM. Late submissions will not be accepted.",
+    "received_time": "2026-12-18 09:00:00",
+    "category": "Deadline"
+  },
+  {
+    "email_id": "SAMPLE003",
+    "subject": "Complete AI Classification Module",
+    "sender_name": "Hamza",
+    "sender_email": "hamza@example.com",
+    "body": "Please complete the email classification model by December 25. We need it for backend integration.",
+    "received_time": "2026-12-18 08:00:00",
+    "category": "Task"
+  },
+  {
+    "email_id": "SAMPLE004",
+    "subject": "Follow-up on Database Integration",
+    "sender_name": "Hamza",
+    "sender_email": "hamza@example.com",
+    "body": "Following up on our previous discussion. Please let me know if the database integration is completed.",
+    "received_time": "2026-12-18 07:00:00",
+    "category": "Follow-up"
+  },
+  {
+    "email_id": "SAMPLE005",
+    "subject": "Welcome to the Team",
+    "sender_name": "HR",
+    "sender_email": "hr@example.com",
+    "body": "Welcome to the project team. We are excited to work with you.",
+    "received_time": "2026-12-17 15:00:00",
+    "category": "General"
+  }
+]
