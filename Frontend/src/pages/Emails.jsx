@@ -7,7 +7,8 @@ import { useList } from "./useList";
 
 function EmailView({ mail, onClose }) {
   const { events, tasks, now, act } = useStore();
-  const nav = useNavigate();
+  const go = useNavigate();
+  const nav = to => go(to, { state: { opened: true } });
   const [busy, run] = useBusy();
   const found = (events || []).filter(e => e.email_id === mail.email_id);
   const todo = (tasks || []).filter(t => t.email_id === mail.email_id);
@@ -37,7 +38,7 @@ export default function Emails() {
       <div className="page-head"><h1>Emails</h1></div>
       <Filters options={["All", ...Object.keys(CATEGORY)].map(c => [c, c, emails ? list.filter(m => c === "All" || m.category === c).length : undefined])} value={f} onChange={setF} q={q} onSearch={setQ} />
       <Card><Load lists={["emails"]} rows={6}>{() => rows.length === 0 ? <Empty>{q ? "No matches" : "No emails here"}</Empty> :
-        rows.map(m => <Row key={m.email_id} title={m.subject || "(No subject)"} sub={`${m.sender_name} · ${relative(m.received_time, now)}`} end={<Badge tone={CATEGORY[m.category]}>{m.category}</Badge>} onClick={() => setOpen(m.email_id)} />)}</Load></Card>
+        rows.map(m => <Row key={m.email_id} title={m.subject || "(No subject)"} sub={[m.sender_name, relative(m.received_time, now)]} end={<Badge tone={CATEGORY[m.category]}>{m.category}</Badge>} onClick={() => setOpen(m.email_id)} />)}</Load></Card>
       {open && emails && !current && <Gone onClose={() => setOpen(null)} />}
       {current && <EmailView key={open} mail={current} onClose={() => setOpen(null)} />}
     </>

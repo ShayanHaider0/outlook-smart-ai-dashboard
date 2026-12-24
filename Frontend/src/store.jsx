@@ -39,18 +39,18 @@ export function StoreProvider({ children }) {
     return () => { clearInterval(tick); clearInterval(poll); document.removeEventListener("visibilitychange", wake); };
   }, [reload]);
 
-  const toast = useCallback((text, bad = false) => {
+  const toast = useCallback((text, bad = false, undo = null) => {
     const id = Math.random();
-    setToasts(t => [...t.slice(-2), { id, text, bad }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), bad ? 6000 : 3000);
+    setToasts(t => [...t.slice(-2), { id, text, bad, undo }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), bad || undo ? 6000 : 3000);
   }, []);
 
-  /** Run a change, refresh, and report. Returns true when it worked. */
-  const act = useCallback(async (fn, okText) => {
+  /** Run a change, refresh, and report. `undo` adds an Undo button. Returns true when it worked. */
+  const act = useCallback(async (fn, okText, undo) => {
     try {
       const r = await fn();
       await reload();
-      if (okText) toast(typeof okText === "function" ? okText(r) : okText);
+      if (okText) toast(typeof okText === "function" ? okText(r) : okText, false, undo);
       return true;
     } catch (e) {
       toast(e.message || "Something went wrong", true);
@@ -62,7 +62,7 @@ export function StoreProvider({ children }) {
     <Ctx.Provider value={{ ...data, errors, now, reload, act }}>
       {children}
       <div className="toasts" role="status" aria-live="polite">
-        {toasts.map(t => <div key={t.id} className={`toast ${t.bad ? "bad" : ""}`}>{t.text}</div>)}
+        {toasts.map(t => <div key={t.id} className={`toast ${t.bad ? "bad" : ""}`}><span>{t.text}</span>{t.undo && <button type="button" onClick={() => { setToasts(x => x.filter(y => y.id !== t.id)); act(t.undo, "Undone"); }}>Undo</button>}</div>)}
       </div>
     </Ctx.Provider>
   );

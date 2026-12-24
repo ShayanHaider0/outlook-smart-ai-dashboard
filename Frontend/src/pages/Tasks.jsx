@@ -12,7 +12,7 @@ function Tick({ task }) {
   const done = task.status === "Completed";
   return (
     <label className="tick"><input type="checkbox" aria-label={`Done: ${task.task_text}`} checked={busy ? !done : done} disabled={busy}
-      onChange={() => run(() => act(() => api.updateTask(task.task_id, { status: done ? "Pending" : "Completed" }), done ? "Re-opened" : "Marked as done"))} /></label>
+      onChange={() => run(() => act(() => api.updateTask(task.task_id, { status: done ? "Pending" : "Completed" }), done ? "Re-opened" : "Marked as done", () => api.updateTask(task.task_id, { status: task.status })))} /></label>
   );
 }
 
@@ -35,7 +35,7 @@ export default function Tasks() {
       <Filters options={Object.keys(IS).map(k => [k, LABEL[k], tasks ? list.filter(t => IS[k](t, now)).length : undefined])} value={f} onChange={setF} q={q} onSearch={setQ} />
       <Card><Load lists={["tasks"]} rows={6}>{() => rows.length === 0 ? <Empty>{q ? "No matches" : "No tasks here"}</Empty> :
         rows.map(t => <Row key={t.task_id} lead={<Tick task={t} />} title={t.task_text} dim={t.status === "Completed"}
-          sub={[t.due_date ? `Due ${fmtDate(`${t.due_date}T00:00:00`)}` : "No due date", from(t)].filter(Boolean).join(" · ")}
+          sub={t.due_date ? `Due ${fmtDate(`${t.due_date}T00:00:00`)}` : "No due date"}
           end={<State value={taskState(t, now)} />} onClick={() => setOpen(t.task_id)} />)}</Load></Card>
       {adding && <TaskForm onClose={() => setAdding(false)} />}
       {open && tasks && !current && <Gone onClose={() => setOpen(null)} />}

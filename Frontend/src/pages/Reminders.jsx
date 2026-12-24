@@ -22,13 +22,13 @@ export default function Reminders() {
   const rows = list.filter(r => (is[f] || is.all)(r) && matches(q, r.event_text, r.event_type));
   return (
     <>
-      <div className="page-head"><div><h1>Reminders</h1><p>Meetings: 30 minutes before. Deadlines: 24 hours before.</p></div></div>
+      <div className="page-head"><div><h1>Reminders</h1><p>Meetings 30 min before, deadlines 24 h before</p></div></div>
       <Filters options={Object.keys(is).map(k => [k, label[k], reminders ? list.filter(is[k]).length : undefined])} value={f} onChange={setF} q={q} onSearch={setQ} />
       <Card><Load lists={["reminders"]} rows={6}>{() => rows.length === 0 ? <Empty>{q ? "No matches" : "No reminders here"}</Empty> :
-        rows.map(r => <Row stack key={r.reminder_id} title={r.event_text} dim={!active(r)}
-          sub={`${r.event_type} ${fmtDT(r.event_datetime)} · reminds ${relative(r.reminder_datetime, now)}`}
-          end={<><State value={reminderState(r, now)} />{active(r) && <Dismiss id={r.reminder_id} />}</>}
-          onClick={() => nav(`/${r.event_type === "Meeting" ? "meetings" : "deadlines"}?${r.event_id ? `open=${encodeURIComponent(r.event_id)}` : ""}`)} />)}</Load></Card>
+        rows.map(r => <Row stack={["due", "sent"].includes(reminderState(r, now))} key={r.reminder_id} title={r.event_text} dim={!active(r)}
+          sub={[`${r.event_type} ${fmtDT(r.event_datetime)}`, `Reminder ${relative(r.reminder_datetime, now)}`]}
+          end={<><State value={reminderState(r, now)} />{["due", "sent"].includes(reminderState(r, now)) && <Dismiss id={r.reminder_id} />}</>}
+          onClick={() => nav(`/${r.event_type === "Meeting" ? "meetings" : "deadlines"}?${r.event_id ? `open=${encodeURIComponent(r.event_id)}` : ""}`, { state: { opened: !!r.event_id } })} />)}</Load></Card>
     </>
   );
 }

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { AlarmClock, Bell, CheckSquare, LayoutDashboard, Mail, Moon, RefreshCw, Sun, Users } from "lucide-react";
 import { LIVE, api } from "./api";
 import { eventState, fmtTime, parse, relative, reminderState, taskState } from "./lib";
@@ -30,7 +30,7 @@ function Stale() {
 }
 
 export default function Shell() {
-  const { events, tasks, now, act } = useStore();
+  const { events, tasks, reminders, now, act } = useStore();
   const [theme, setTheme] = useState(document.documentElement.dataset.theme || "light");
   const [busy, run] = useBusy();
   const { pathname } = useLocation();
@@ -38,20 +38,29 @@ export default function Shell() {
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem("orbit-theme", theme); } catch { /* private mode */ }
   }, [theme]);
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  // A new screen starts at the top; going back returns to where the user was.
+  const spots = useRef({});
+  const back = useNavigationType() === "POP";
+  useLayoutEffect(() => {
+    window.scrollTo(0, back ? spots.current[pathname] || 0 : 0);
+    const keep = () => { spots.current[pathname] = window.scrollY; };
+    window.addEventListener("scroll", keep, { passive: true });
+    return () => window.removeEventListener("scroll", keep);
+  }, [pathname]); // eslint-disable-line
 
   const late = (events || []).filter(e => e.date_type === "Deadline" && eventState(e, now) === "overdue").length;
   const lateTasks = (tasks || []).filter(t => taskState(t, now) === "overdue").length;
+  const dueNow = (reminders || []).filter(r => reminderState(r, now) === "due").length;
   const items = [
     ["/", LayoutDashboard, "Home"], ["/emails", Mail, "Emails"], ["/meetings", Users, "Meetings"],
-    ["/deadlines", AlarmClock, "Deadlines", late], ["/tasks", CheckSquare, "Tasks", lateTasks], ["/reminders", Bell, "Reminders"],
+    ["/deadlines", AlarmClock, "Deadlines", late], ["/tasks", CheckSquare, "Tasks", lateTasks], ["/reminders", Bell, "Reminders", dueNow],
   ];
   return (
     <div className="shell">
       <aside className="side">
         <div className="logo"><img src="./favicon.svg" alt="" width="34" height="34" /><div><b>ORBIT</b><small>Smart AI Dashboard</small></div></div>
         <nav aria-label="Main">{items.map(([to, Icon, label, n]) => (
-          <NavLink key={to} to={to} end={to === "/"}><Icon size={19} /><span>{label}</span>{n > 0 && <em aria-label={`${n} overdue`}>{n}</em>}</NavLink>))}</nav>
+          <NavLink key={to} to={to} end={to === "/"}><Icon size={19} /><span>{label}</span>{n > 0 && <em aria-label={`${n} waiting`}>{n}</em>}</NavLink>))}</nav>
       </aside>
       <div className="main">
         <header className="top">
@@ -60,7 +69,7 @@ export default function Shell() {
           <Btn icon={RefreshCw} busy={busy} className="push" onClick={() => run(() => act(api.syncEmails, r => (r?.new ? `${r.new} new email${r.new === 1 ? "" : "s"}` : "No new emails")))}>Check mail</Btn>
           <button type="button" className="icon-btn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
         </header>
-        <main><Stale /><DueReminders /><Outlet /></main>
+        <main><Stale />{pathname === "/" && <DueReminders />}<Outlet /></main>
       </div>
     </div>
   );

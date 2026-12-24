@@ -30,12 +30,12 @@ export function Card({ title, action, children }) {
   return <section className="card">{title && <div className="card-h"><h2>{title}</h2>{action}</div>}{children}</section>;
 }
 
-/** One line in any list. The whole line opens the item; `lead` and `end` hold separate controls. */
+/** One line in any list. The whole line opens the item; `sub` may be a list of short parts that never break in the middle. */
 export function Row({ lead, title, sub, end, onClick, dim, stack }) {
   return (
     <div className={`li ${dim ? "dim" : ""} ${stack ? "stack" : ""}`}>
       {lead}
-      <button type="button" className="li-main" onClick={onClick}><span className="li-title">{title}</span><span className="li-sub">{sub}</span></button>
+      <button type="button" className="li-main" onClick={onClick}><span className="li-title">{title}</span><span className="li-sub">{[sub].flat().filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</span></button>
       <div className="li-end">{end}</div>
     </div>
   );
@@ -68,7 +68,7 @@ export function Modal({ title, onClose, children, footer }) {
     };
     document.addEventListener("keydown", key);
     document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = ""; before?.focus?.(); };
+    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = ""; before?.focus?.({ preventScroll: true }); };
   }, []);
   return (
     <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
