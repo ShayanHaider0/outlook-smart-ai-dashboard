@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthGate } from "./auth";
 import { StoreProvider } from "./store";
 import Shell from "./Shell";
 import Dashboard from "./pages/Dashboard";
@@ -11,7 +12,7 @@ import Reminders from "./pages/Reminders";
 export default function App() {
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <StoreProvider>
+      <AuthGate><StoreProvider>
         <Routes>
           <Route element={<Shell />}>
             <Route index element={<Dashboard />} />
@@ -23,7 +24,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
-      </StoreProvider>
+      </StoreProvider></AuthGate>
     </HashRouter>
   );
 }

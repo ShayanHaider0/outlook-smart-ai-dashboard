@@ -1,6 +1,8 @@
 /* The only file that talks to the backend. See API_CONTRACT.md for every field. */
 export const LIVE = import.meta.env.MODE === "live";
 const TIMEOUT_MS = 10000;
+let signedOut = () => {};
+export const onSignedOut = fn => { signedOut = fn; };
 const SYNC_TIMEOUT_MS = 120000; // reading a large Outlook inbox takes longer
 
 async function http(method, path, body) {
@@ -16,7 +18,10 @@ async function http(method, path, body) {
     const text = await res.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch { throw new Error("The server sent an unexpected reply"); }
-    if (!res.ok) throw new Error(typeof data?.detail === "string" ? data.detail : `Server error ${res.status}`);
+    if (!res.ok) {
+      if (res.status === 401 && !path.startsWith("/auth/")) signedOut(); // the session ended
+      throw Object.assign(new Error(typeof data?.detail === "string" ? data.detail : `Server error ${res.status}`), { status: res.status });
+    }
     return data;
   } catch (e) {
     if (e.name === "AbortError") throw new Error("The server took too long to reply");
@@ -36,7 +41,16 @@ const list = async path => {
 };
 const id = encodeURIComponent;
 
+const person = async (...a) => {
+  const u = await request(...a);
+  if (!u?.username) throw new Error("The server sent an unexpected reply");
+  return u;
+};
+
 export const api = {
+  session: () => person("GET", "/auth/session"),
+  login: b => person("POST", "/auth/login", b),
+  logout: () => request("POST", "/auth/logout"),
   emails: () => list("/emails"),
   events: () => list("/events"),
   tasks: () => list("/tasks"),

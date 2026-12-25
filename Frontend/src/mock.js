@@ -69,8 +69,25 @@ function finishEvent(e) {
   if (e.time_explicit && e.status !== "Completed" && parse(e.datetime) - OFFSET[e.date_type] > Date.now()) db.reminders.push(reminderFor(e));
 }
 
+/* Sample sign-in only: the real check belongs to the backend. */
+const USER = "orbit-sample-user";
+let me = null;
+try { me = localStorage.getItem(USER); } catch { /* blocked storage */ }
+const setMe = v => { me = v; try { if (v) localStorage.setItem(USER, v); else localStorage.removeItem(USER); } catch { /* private mode */ } };
+function auth(path, body) {
+  if (path === "/auth/login") {
+    if (body.username.toLowerCase() !== "manager" || body.password !== "Demo@2026") throw Object.assign(new Error("Wrong username or password"), { status: 401 });
+    setMe("manager");
+  }
+  if (path === "/auth/logout") return setMe(null);
+  if (!me) throw Object.assign(new Error("Sign in first"), { status: 401 });
+  return { username: me, full_name: "Project Manager" };
+}
+
 export async function mock(method, path, body) {
+  if (path === "/auth/session") return auth(path);
   await new Promise(r => setTimeout(r, method === "GET" ? 150 : 200));
+  if (path.startsWith("/auth/")) return auth(path, body);
   const [, table, rawId] = path.split("/");
   const key = TABLE[table];
   if (path === "/emails/sync") return { new: 0 };

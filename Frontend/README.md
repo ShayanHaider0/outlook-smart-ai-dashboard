@@ -9,7 +9,7 @@ npm run dev        # sample data, no backend needed
 npm run dev:live   # real backend at http://127.0.0.1:8000
 ```
 
-Open http://localhost:5173. For a backend on another address, set `BACKEND_URL` before `npm run dev:live`.
+Open http://localhost:5173. With sample data, sign in as `manager` / `Demo@2026`. For a backend on another address, set `BACKEND_URL` before `npm run dev:live`.
 
 | Command | Result |
 |---|---|
@@ -23,5 +23,6 @@ The backend fields and addresses are in [API_CONTRACT.md](API_CONTRACT.md).
 | `src/api.js` | The only file that calls the backend |
 | `src/mock.js` | Sample data, same fields as the backend |
 | `src/store.jsx` | Loads the data once and shares it with every screen |
+| `src/auth.jsx` | Sign-in and sign-out |
 | `src/forms.jsx` | Add and edit windows |
 | `src/pages/` | Screens |

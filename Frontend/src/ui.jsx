@@ -8,7 +8,7 @@ export const State = ({ value }) => <Badge tone={STATE[value][1]}>{STATE[value][
 export const Empty = ({ children }) => <div className="empty"><Inbox size={26} /><div>{children}</div></div>;
 
 export function Btn({ icon: Icon, busy, children, className = "", ...p }) {
-  return <button type="button" className={`btn ${className}`} disabled={busy} {...p}>{busy ? <Loader2 size={16} className="spin" /> : Icon && <Icon size={16} />}{children}</button>;
+  return <button type="button" className={`btn ${className}`} {...p} disabled={busy || p.disabled}>{busy ? <Loader2 size={16} className="spin" /> : Icon && <Icon size={16} />}{children}</button>;
 }
 
 /** Placeholder while loading, message with retry on failure, otherwise the content. */

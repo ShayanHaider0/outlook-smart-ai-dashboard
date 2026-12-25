@@ -13,6 +13,13 @@ Field names follow the output of `AI_Development/pipeline/email_pipeline.py`.
 
 ## 1. Input fields (what the user fills in)
 
+### Sign-in form → `POST /api/auth/login`
+
+| Field | Type | Required |
+|---|---|---|
+| `username` | text, max 100 | Yes |
+| `password` | text, max 200 | Yes |
+
 ### Meeting and deadline form → `POST /api/events`, `PATCH /api/events/{event_id}`
 
 | Field | Type | Required | Screen |
@@ -50,6 +57,9 @@ Field names follow the output of `AI_Development/pipeline/email_pipeline.py`.
 
 | Method | Address | Use |
 |---|---|---|
+| POST | `/api/auth/login` | Sign in. Returns the user, or 401 with `{"detail": "Wrong username or password"}` |
+| GET | `/api/auth/session` | The signed-in user, or 401 |
+| POST | `/api/auth/logout` | Sign out. Returns 204 |
 | GET | `/api/emails` | All emails |
 | POST | `/api/emails/sync` | Read Outlook and run the AI. Returns `{"new": 3}` (number of new emails) within 2 minutes |
 | PATCH | `/api/emails/{email_id}` | Correct the category |
@@ -61,6 +71,11 @@ Field names follow the output of `AI_Development/pipeline/email_pipeline.py`.
 | PATCH | `/api/reminders/{reminder_id}` | Dismiss |
 
 ## 3. What each list returns
+
+**User** (sign-in and session)
+```json
+{"username": "manager", "full_name": "Project Manager"}
+```
 
 **Email**
 ```json
@@ -91,6 +106,7 @@ Field names follow the output of `AI_Development/pipeline/email_pipeline.py`.
 
 ## 4. What the backend works out
 
+- Sign-in: keep the session in an `HttpOnly` cookie and store passwords only as a hash. Every other address returns 401 without a session; the screen then shows the sign-in page.
 - `event_id`, `task_id`: created by the backend. The AI output does not have them.
 - Deadlines do not send `location` and `participants`: save `""` and `[]`.
 - AI dates with `date_type` `"General"` are not shown as events. `original_text` and `reminder_eligible` are not used by the screens.

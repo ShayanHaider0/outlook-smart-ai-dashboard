@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
-import { AlarmClock, Bell, CheckSquare, LayoutDashboard, Mail, Moon, RefreshCw, Sun, Users } from "lucide-react";
+import { AlarmClock, Bell, CheckSquare, LayoutDashboard, LogOut, Mail, Moon, RefreshCw, Sun, Users } from "lucide-react";
 import { LIVE, api } from "./api";
+import { useAuth } from "./auth";
 import { eventState, fmtTime, parse, relative, reminderState, taskState } from "./lib";
 import { useBusy, useStore } from "./store";
 import { Btn } from "./ui";
@@ -33,6 +34,8 @@ export default function Shell() {
   const { events, tasks, reminders, now, act } = useStore();
   const [theme, setTheme] = useState(document.documentElement.dataset.theme || "light");
   const [busy, run] = useBusy();
+  const [leaving, leave] = useBusy();
+  const { user, signOut } = useAuth();
   const { pathname } = useLocation();
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -66,8 +69,9 @@ export default function Shell() {
         <header className="top">
           <b className="top-brand">ORBIT</b>
           {!LIVE && <span className="badge violet">Sample data</span>}
-          <Btn icon={RefreshCw} busy={busy} className="push" onClick={() => run(() => act(api.syncEmails, r => (r?.new ? `${r.new} new email${r.new === 1 ? "" : "s"}` : "No new emails")))}>Check mail</Btn>
+          <Btn icon={RefreshCw} busy={busy} className="push" aria-label="Check mail" onClick={() => run(() => act(api.syncEmails, r => (r?.new ? `${r.new} new email${r.new === 1 ? "" : "s"}` : "No new emails")))}><span className="wide">Check mail</span></Btn>
           <button type="button" className="icon-btn" aria-label="Switch theme" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}>{theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}</button>
+          <button type="button" className="icon-btn" aria-label="Sign out" title={`Sign out ${user.full_name || user.username}`} disabled={leaving} onClick={() => leave(() => signOut().catch(e => act(() => { throw e; })))}><LogOut size={18} /></button>
         </header>
         <main><Stale />{pathname === "/" && <DueReminders />}<Outlet /></main>
       </div>

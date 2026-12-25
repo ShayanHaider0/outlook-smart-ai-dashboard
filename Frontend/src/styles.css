@@ -180,6 +180,17 @@ select { padding-right: 32px; background: var(--panel) url("data:image/svg+xml,%
 .due a { color: var(--brand); font-weight: 600; }
 .bad-line { border-color: var(--bad); background: var(--bad-soft); }
 
+/* sign in */
+.login { min-height: 100vh; min-height: 100dvh; max-width: none; padding: 20px; display: grid; place-items: center; }
+.login form { width: min(380px, 100%); display: grid; gap: 14px; padding: 28px 24px; }
+.login img { margin: 0 auto; }
+.login h1, .login .muted { text-align: center; }
+.login h1 { letter-spacing: .08em; }
+.login .muted { margin: -12px 0 6px; }
+.pass { position: relative; display: block; }
+.pass input { padding-right: 48px; }
+.pass .icon-btn { position: absolute; right: 0; top: 0; border: 0; background: none; height: 100%; }
+
 /* windows */
 .scrim { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(8, 15, 30, .5); }
 .modal { width: min(600px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: var(--panel); border-radius: 14px; box-shadow: var(--shadow-lg); }
@@ -267,3 +278,6 @@ select { padding-right: 32px; background: var(--panel) url("data:image/svg+xml,%
   .top { padding-top: max(8px, env(safe-area-inset-top)); }
   @media (max-width: 950px) { .top, main { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); } }
 }
+@media (max-width: 430px) { .wide { display: none; } .top .btn { width: 42px; padding: 0; } }
+@media (max-width: 820px) { main.login { padding: 20px; } }
+@media (max-height: 480px) { main.login { padding: 12px; } }
