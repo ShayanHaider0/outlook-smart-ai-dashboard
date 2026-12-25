@@ -20,5 +20,5 @@ export function AuthGate({ children }) {
   if (error) return <div className="boot" role="alert"><img src="./favicon.svg" alt="" width="48" height="48" />{error}<Btn onClick={check}>Try again</Btn></div>;
   if (user === undefined) return <div className="boot"><img src="./favicon.svg" alt="" width="48" height="48" />ORBIT</div>;
   if (!user) return <Login onDone={setUser} />;
-  return <Ctx.Provider value={{ user, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, signOut, canEdit: user.role !== "viewer" }}>{children}</Ctx.Provider>;
 }

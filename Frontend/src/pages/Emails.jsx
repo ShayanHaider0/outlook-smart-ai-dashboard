@@ -1,12 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { CATEGORY, eventState, eventWhen, fmtDT, matches, parse, relative, taskState } from "../lib";
+import { useAuth } from "../auth";
 import { useBusy, useStore } from "../store";
 import { Badge, Card, Empty, Field, Filters, Gone, Load, Modal, Row, State } from "../ui";
 import { useList } from "./useList";
 
 function EmailView({ mail, onClose }) {
   const { events, tasks, now, act } = useStore();
+  const { canEdit } = useAuth();
   const go = useNavigate();
   const nav = to => go(to, { state: { opened: true } });
   const [busy, run] = useBusy();
@@ -16,8 +18,8 @@ function EmailView({ mail, onClose }) {
     <Modal title={mail.subject || "(No subject)"} onClose={onClose}>
       <p className="muted">{mail.sender_name} · {mail.sender_email}<br />{fmtDT(mail.received_time)}</p>
       <div className="mail">{mail.body}</div>
-      <Field label="AI category (change it if wrong)">
-        <select value={mail.category} disabled={busy} onChange={e => { const category = e.target.value; run(() => act(() => api.updateEmail(mail.email_id, { category }), "Category saved")); }}>
+      <Field label={canEdit ? "AI category (change it if wrong)" : "AI category"}>
+        <select value={mail.category} disabled={busy || !canEdit} onChange={e => { const category = e.target.value; run(() => act(() => api.updateEmail(mail.email_id, { category }), "Category saved")); }}>
           {[...new Set([mail.category, ...Object.keys(CATEGORY)])].map(c => <option key={c}>{c}</option>)}</select></Field>
       <h3>Found by AI</h3>
       {found.length + todo.length === 0 && <p className="muted">No dates or tasks</p>}

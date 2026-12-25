@@ -71,17 +71,19 @@ function finishEvent(e) {
 
 /* Sample sign-in only: the real check belongs to the backend. */
 const USER = "orbit-sample-user";
+const PEOPLE = { admin: "Administrator", manager: "Project Manager", viewer: "Director (read only)" };
 let me = null;
 try { me = localStorage.getItem(USER); } catch { /* blocked storage */ }
 const setMe = v => { me = v; try { if (v) localStorage.setItem(USER, v); else localStorage.removeItem(USER); } catch { /* private mode */ } };
 function auth(path, body) {
   if (path === "/auth/login") {
-    if (body.username.toLowerCase() !== "manager" || body.password !== "Demo@2026") throw Object.assign(new Error("Wrong username or password"), { status: 401 });
-    setMe("manager");
+    const name = body.username.toLowerCase();
+    if (!Object.hasOwn(PEOPLE, name) || body.password !== "Demo@2026") throw Object.assign(new Error("Wrong username or password"), { status: 401 });
+    setMe(name);
   }
   if (path === "/auth/logout") return setMe(null);
-  if (!me) throw Object.assign(new Error("Sign in first"), { status: 401 });
-  return { username: me, full_name: "Project Manager" };
+  if (!Object.hasOwn(PEOPLE, me || "")) throw Object.assign(new Error("Sign in first"), { status: 401 });
+  return { username: me, full_name: PEOPLE[me], role: me };
 }
 
 export async function mock(method, path, body) {
@@ -92,6 +94,7 @@ export async function mock(method, path, body) {
   const key = TABLE[table];
   if (path === "/emails/sync") return { new: 0 };
   if (method === "GET") return structuredClone(db[table]);
+  if (me === "viewer") throw new Error("Your account can only view");
   let row;
   if (method === "POST") {
     row = { [key]: newId(table.slice(0, 3)), email_id: null, status: "Pending", ...body };

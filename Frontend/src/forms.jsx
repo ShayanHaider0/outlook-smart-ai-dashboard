@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Mail, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { api } from "./api";
 import { eventState, eventWhen, fmtDate, fmtDT, relative, taskState, ymd } from "./lib";
+import { useAuth } from "./auth";
 import { useBusy, useStore } from "./store";
 import { Btn, Field, Modal, State } from "./ui";
 
@@ -12,6 +13,7 @@ const typing = !window.matchMedia("(pointer: coarse)").matches;
 /** Shared window: shows an item first and turns into a form on Edit. `item` is null for a new one. */
 function Editor({ name, item, itemId, heading, state, details, body, check, create, update, remove, onClose, children }) {
   const { act } = useStore();
+  const { canEdit } = useAuth();
   const nav = useNavigate();
   const [busy, run] = useBusy();
   const [editing, setEditing] = useState(!item);
@@ -37,7 +39,7 @@ function Editor({ name, item, itemId, heading, state, details, body, check, crea
   </> : editing ? <>
     <Btn key="cancel" onClick={leave}>Cancel</Btn>
     <Btn key="save" className="primary" type="submit" form="editor" busy={busy}>Save</Btn>
-  </> : <>
+  </> : canEdit && <>
     <Btn key="delete" icon={Trash2} aria-label="Delete" className="push" onClick={() => setAsk("delete")} />
     <Btn key="edit" icon={Pencil} onClick={() => setEditing(true)}>Edit</Btn>
     <Btn key="done" className="primary" icon={done ? RotateCcw : CheckCircle2} busy={busy} onClick={() => go(() => update(itemId, { status: done ? "Pending" : "Completed" }), done ? "Re-opened" : "Marked as done")}>{done ? "Re-open" : "Mark done"}</Btn>

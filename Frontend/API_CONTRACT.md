@@ -74,8 +74,9 @@ Field names follow the output of `AI_Development/pipeline/email_pipeline.py`.
 
 **User** (sign-in and session)
 ```json
-{"username": "manager", "full_name": "Project Manager"}
+{"username": "manager", "full_name": "Project Manager", "role": "manager"}
 ```
+`role`: `admin`, `manager` or `viewer`. A viewer can only look: the screens hide the buttons, and the backend must refuse every change with 403.
 
 **Email**
 ```json

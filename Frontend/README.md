@@ -9,7 +9,7 @@ npm run dev        # sample data, no backend needed
 npm run dev:live   # real backend at http://127.0.0.1:8000
 ```
 
-Open http://localhost:5173. With sample data, sign in as `manager` / `Demo@2026`. For a backend on another address, set `BACKEND_URL` before `npm run dev:live`.
+Open http://localhost:5173. With sample data, press Admin, Manager or Viewer to fill in a demo account, then Sign in. For a backend on another address, set `BACKEND_URL` before `npm run dev:live`.
 
 | Command | Result |
 |---|---|
