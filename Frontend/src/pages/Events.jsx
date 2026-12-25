@@ -14,10 +14,10 @@ export default function Events({ type }) {
   const { f, setF, open, setOpen, adding, setAdding, q, setQ } = useList("open");
   const mine = sortEvents((events || []).filter(e => e.date_type === type));
   const past = meeting ? "held" : "overdue";
-  const is = { open: e => ["upcoming", "soon"].includes(eventState(e, now)), [past]: e => eventState(e, now) === past, done: e => e.status === "Completed", all: () => true };
+  const is = { open: e => ["upcoming", "soon", ...(meeting ? [] : ["overdue"])].includes(eventState(e, now)), [past]: e => eventState(e, now) === past, done: e => e.status === "Completed", all: () => true };
   const pick = is[f] || is.all;
   const rows = mine.filter(e => pick(e) && matches(q, e.title, e.location, e.notes, (e.participants || []).join(" ")));
-  const label = { open: "Upcoming", held: "Held", overdue: "Overdue", done: "Done", all: "All" };
+  const label = { open: meeting ? "Upcoming" : "Open", held: "Held", overdue: "Overdue", done: "Done", all: "All" };
   const current = open && mine.find(e => String(e.event_id) === open);
   const bell = e => {
     const r = (reminders || []).find(x => x.event_id === e.event_id && x.status !== "Dismissed");

@@ -35,7 +35,7 @@ export function Row({ lead, title, sub, end, onClick, dim, stack }) {
   return (
     <div className={`li ${dim ? "dim" : ""} ${stack ? "stack" : ""}`}>
       {lead}
-      <button type="button" className="li-main" onClick={onClick}><span className="li-title">{title}</span><span className="li-sub">{[sub].flat().filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</span></button>
+      <button type="button" className="li-main" onClick={onClick}><span className="li-title" dir="auto">{title}</span><span className="li-sub">{[sub].flat().filter(Boolean).map((x, i) => <span key={i}>{x}</span>)}</span></button>
       <div className="li-end">{end}</div>
     </div>
   );
@@ -73,7 +73,7 @@ export function Modal({ title, onClose, children, footer }) {
   return (
     <div className="scrim" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
-        <div className="modal-h"><h2>{title}</h2><button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button></div>
+        <div className="modal-h"><h2 dir="auto">{title}</h2><button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button></div>
         <div className="modal-b">{children}</div>
         {footer && <div className="modal-f">{footer}</div>}
       </div>

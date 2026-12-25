@@ -17,7 +17,7 @@ function DueReminders() {
   return next.map(r => (
     <div className="due" role="alert" key={r.reminder_id}>
       <Bell size={18} />
-      <div className="grow"><b>{r.event_text}</b><span>{r.event_type} {relative(r.event_datetime, now)} · {fmtTime(r.event_datetime)}</span>{due.length > 1 && <Link to="/reminders">{due.length - 1} more</Link>}</div>
+      <div className="grow"><b dir="auto">{r.event_id ? <Link to={`/${r.event_type === "Meeting" ? "meetings" : "deadlines"}?open=${encodeURIComponent(r.event_id)}`} state={{ opened: true }}>{r.event_text}</Link> : r.event_text}</b><span>{r.event_type} {relative(r.event_datetime, now)} · {fmtTime(r.event_datetime)}</span>{due.length > 1 && <Link to="/reminders">{due.length - 1} more</Link>}</div>
       {canEdit && <Btn busy={busy} onClick={() => run(() => act(() => api.updateReminder(r.reminder_id, { status: "Dismissed" })))}>Dismiss</Btn>}
     </div>
   ));

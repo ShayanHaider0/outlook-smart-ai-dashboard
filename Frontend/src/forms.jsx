@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CheckCircle2, Mail, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { api } from "./api";
-import { eventState, eventWhen, fmtDate, fmtDT, relative, taskState, ymd } from "./lib";
+import { dateProblem, eventState, eventWhen, fmtDate, fmtDT, relative, taskState, ymd } from "./lib";
 import { useAuth } from "./auth";
 import { useBusy, useStore } from "./store";
 import { Btn, Field, Modal, State } from "./ui";
@@ -24,8 +24,8 @@ function Editor({ name, item, itemId, heading, state, details, body, check, crea
   const save = e => {
     e.preventDefault();
     const problem = check();
-    setErr(problem);
-    if (!problem) go(() => (item ? update(itemId, body()) : create(body())), item ? "Saved" : `${name} added`);
+    setErr(problem || "");
+    if (!problem) go(() => (item ? update(itemId, body()) : create(body())), item ? "Saved" : r => `${name} added${r && name === "Meeting" && eventState(r, new Date()) === "held" ? " to Held" : ""}`);
   };
   const done = item?.status === "Completed";
   const leave = () => (editing && JSON.stringify(body()) !== before ? setAsk("discard") : onClose());
@@ -75,7 +75,7 @@ export function EventForm({ type, item, onClose }) {
         ["When", `${eventWhen(item)}${item.time_explicit ? ` (${relative(item.datetime, now)})` : ""}`], ["Location", item.location],
         ["Participants", (item.participants || []).join(", ")], ["Reminder", reminder ? fmtDT(reminder.reminder_datetime) : item.time_explicit ? "None" : "None, time is missing"], ["Notes", item.notes],
       ] : []}
-      check={() => (!f.title.trim() ? "Title is required" : !f.date ? "Date is required" : meeting && !f.time ? "Time is required" : "")}
+      check={() => (!f.title.trim() ? "Title is required" : !f.date ? "Date is required" : dateProblem(f.date) || (meeting && !f.time ? "Time is required" : ""))}
       body={() => ({
         date_type: type, title: f.title.trim(), date: f.date, time: f.time || null, notes: f.notes.trim(),
         ...(meeting && { location: f.location.trim(), participants: f.participants.split(",").map(s => s.trim()).filter(Boolean) }),
@@ -99,7 +99,7 @@ export function TaskForm({ item, onClose }) {
       heading={item?.task_text} state={item && taskState(item, now)} details={item ? [
         ["Due", item.due_date ? fmtDate(`${item.due_date}T00:00:00`) : "No due date"], ["From email", (emails || []).find(m => m.email_id === item.email_id)?.subject],
       ] : []}
-      check={() => (text.trim() ? "" : "Task is required")} body={() => ({ task_text: text.trim(), due_date: due || null })}>
+      check={() => (!text.trim() ? "Task is required" : due && dateProblem(due))} body={() => ({ task_text: text.trim(), due_date: due || null })}>
       <Field label="Task" full><textarea rows={3} maxLength={500} autoFocus={typing && !item} value={text} onChange={e => setText(e.target.value)} /></Field>
       <Field label="Due date" full><input type="date" value={due} onChange={e => setDue(e.target.value)} /></Field>
     </Editor>

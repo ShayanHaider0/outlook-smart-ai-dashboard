@@ -33,7 +33,7 @@ export default function Dashboard() {
         <Kpi icon={Users} tone="brand" label="Meetings" lists={["events"]} value={() => open("Meeting").length} sub={() => `${open("Meeting").filter(e => e.date === today).length} today`} to="/meetings" />
         <Kpi icon={AlarmClock} tone="warn" label="Deadlines" lists={["events"]} value={() => open("Deadline").length} sub={() => `${open("Deadline").filter(e => parse(e.datetime) - now < 7 * 864e5).length} in 7 days`} to="/deadlines" />
         <Kpi icon={CheckSquare} tone="info" label="Open tasks" lists={["tasks"]} value={() => openTasks().length} sub={() => `${tasks.length - openTasks().length} done`} to="/tasks" />
-        <Kpi icon={AlertOctagon} tone="bad" label="Overdue" lists={["events", "tasks"]} value={() => lateEvents().length + lateTasks().length} sub={() => "Past the due date"} to={events && !lateEvents().length ? "/tasks?f=overdue" : "/deadlines?f=overdue"} />
+        <Kpi icon={AlertOctagon} tone="bad" label="Overdue" lists={["events", "tasks"]} value={() => lateEvents().length + lateTasks().length} sub={() => "Past the due date"} to="/overdue" />
         <Kpi icon={Mail} tone="violet" label="Emails" lists={["emails"]} value={() => emails.length} sub={() => `${emails.filter(m => parse(m.received_time) && ymd(parse(m.received_time)) === today).length} today`} to="/emails" />
       </div>
       <div className="cols">
@@ -47,7 +47,7 @@ export default function Dashboard() {
           l.slice(0, 4).map(r => <Row key={r.reminder_id} title={r.event_text} sub={fmtDT(r.reminder_datetime)} end={<State value={reminderState(r, now)} />} onClick={() => (r.event_id ? show(`/${r.event_type === "Meeting" ? "meetings" : "deadlines"}?open=${encodeURIComponent(r.event_id)}`) : nav("/reminders"))} />); }}</Load></Card>
       </div>
       <Card title="Latest emails" action={all("/emails")}><Load lists={["emails"]}>{() => emails.length === 0 ? <Empty>No emails yet</Empty> :
-        [...emails].sort((a, b) => parse(b.received_time) - parse(a.received_time)).slice(0, 4).map(m => <Row key={m.email_id} title={m.subject || "(No subject)"} sub={[m.sender_name, relative(m.received_time, now)]} end={<Badge tone={CATEGORY[m.category]}>{m.category}</Badge>} onClick={() => show(`/emails?open=${encodeURIComponent(m.email_id)}`)} />)}</Load></Card>
+        [...emails].sort((a, b) => parse(b.received_time) - parse(a.received_time)).slice(0, 4).map(m => <Row key={m.email_id} title={m.subject || "(No subject)"} sub={[m.sender_name, relative(m.received_time, now)]} end={m.category && <Badge tone={CATEGORY[m.category]}>{m.category}</Badge>} onClick={() => show(`/emails?open=${encodeURIComponent(m.email_id)}`)} />)}</Load></Card>
     </>
   );
 }

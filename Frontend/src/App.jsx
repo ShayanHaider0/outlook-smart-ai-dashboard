@@ -6,6 +6,7 @@ import Dashboard from "./pages/Dashboard";
 import Emails from "./pages/Emails";
 import Events from "./pages/Events";
 import Tasks from "./pages/Tasks";
+import Overdue from "./pages/Overdue";
 import Reminders from "./pages/Reminders";
 
 // #/ addresses work from any server, a desktop window or GitHub Pages without extra setup.
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="meetings" element={<Events key="Meeting" type="Meeting" />} />
             <Route path="deadlines" element={<Events key="Deadline" type="Deadline" />} />
             <Route path="tasks" element={<Tasks />} />
+            <Route path="overdue" element={<Overdue />} />
             <Route path="reminders" element={<Reminders />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

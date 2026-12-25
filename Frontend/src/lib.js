@@ -40,6 +40,8 @@ export function reminderState(r, now) {
   if (r.status === "Sent") return "sent";
   return parse(r.reminder_datetime) <= now ? "due" : "scheduled";
 }
+/** Empty when the date is usable. */
+export const dateProblem = d => (/^20\d\d-/.test(d) ? "" : "Check the year");
 export const STATE = {
   upcoming: ["Upcoming", "brand"], soon: ["Within 24 h", "warn"], held: ["Held", "gray"], overdue: ["Overdue", "bad"],
   done: ["Done", "ok"], pending: ["Pending", "info"], due: ["Due now", "bad"], scheduled: ["Scheduled", "brand"],
